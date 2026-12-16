@@ -163,6 +163,8 @@ export const WEDDING = {
   musicVolume: 0.55,
 
   mapUrl: VENUE_MAP,
+  // Used by the WhatsApp share button. Update this if the site moves to a new address.
+  siteUrl: "https://kevinsulach.github.io/kevin-deepanshi-invitation/",
   replyUrl: "", // Optional guest address or RSVP form link.
   contactEmail: "",
 };
