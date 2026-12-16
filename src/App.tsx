@@ -1,0 +1,169 @@
+import { useEffect, useState } from "react";
+import Celebrations from "./components/Celebrations";
+import Countdown from "./components/Countdown";
+import InvitationCard from "./components/InvitationCard";
+import MusicToggle, { useBackgroundMusic } from "./components/MusicToggle";
+import PhotoPocket from "./components/PhotoPocket";
+import { WEDDING } from "./config";
+
+const names = `${WEDDING.groom} & ${WEDDING.bride}`;
+const parsedDate = WEDDING.dateISO ? new Date(WEDDING.dateISO) : null;
+const date = parsedDate && Number.isFinite(parsedDate.getTime()) ? parsedDate : null;
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: WEDDING.timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric",
+});
+const shortFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: WEDDING.timeZone, day: "2-digit", month: "2-digit", year: "numeric",
+});
+const dateText = date ? dateFormat.format(date) : "Date to be announced";
+const shortDate = date ? shortFormat.format(date).replace(/\//g, " · ") : "";
+const venueLine = [WEDDING.venue, WEDDING.city].filter(Boolean).join(" · ");
+const ceremonyLine = [WEDDING.ceremonyLabel, WEDDING.ceremonyTime].filter(Boolean).join(" · ");
+const fullAddress = WEDDING.address || [WEDDING.venue, WEDDING.city].filter(Boolean).join(", ");
+
+function ordinal(day: string) {
+  const n = Number(day);
+  const suffix = n >= 11 && n <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th");
+  return day + suffix;
+}
+
+function getWindowDate() {
+  if (!date) return null;
+  const parts = dateFormat.formatToParts(date);
+  const get = (part: string) => parts.find(({ type }) => type === part)?.value ?? "";
+  return { day: ordinal(get("day")), month: get("month"), year: get("year") };
+}
+
+const windowDate = getWindowDate();
+
+function downloadCalendar() {
+  if (!date || !WEDDING.dateISO) return;
+  const stamp = (value: Date) => value.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const escape = (value: string) => value.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+  const parsedEnd = WEDDING.endISO ? new Date(WEDDING.endISO) : null;
+  const end = parsedEnd && Number.isFinite(parsedEnd.getTime()) && parsedEnd.getTime() > date.getTime() ? parsedEnd : null;
+  const location = [WEDDING.venue, fullAddress].filter(Boolean).join(", ");
+  const description = [
+    ceremonyLine,
+    WEDDING.celebrationsLabel && WEDDING.celebrations ? `${WEDDING.celebrationsLabel}: ${WEDDING.celebrations}` : "",
+    WEDDING.closingNote,
+  ].filter(Boolean).join("\n");
+  const slug = names.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "wedding";
+  const rows = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Save the Date//Wedding Invitation//EN", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${WEDDING.dateISO.replace(/[^0-9]/g, "")}-${slug}@save-the-date`,
+    `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(date)}`,
+    ...(end ? [`DTEND:${stamp(end)}`] : []),
+    `SUMMARY:${escape(`${names}'s wedding`)}`,
+    `LOCATION:${escape(location)}`,
+    ...(description ? [`DESCRIPTION:${escape(description)}`] : []),
+    "END:VEVENT", "END:VCALENDAR", "",
+  ];
+  const url = URL.createObjectURL(new Blob([rows.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug}-wedding.ics`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function App() {
+  const [opened, setOpened] = useState(false);
+  const music = useBackgroundMusic(WEDDING.music, WEDDING.musicVolume);
+
+  useEffect(() => {
+    document.title = `${names} | Save the Date`;
+  }, []);
+
+  function openCard() {
+    music.start();
+    setOpened(true);
+  }
+
+  return (
+    <main>
+      <MusicToggle playing={music.playing} visible={music.visible} onToggle={music.toggle} />
+
+      <PhotoPocket opened={opened} onOpen={openCard} dateLabel={windowDate} dateText={dateText} />
+
+      <section id="wedding-details" className="announcement" aria-labelledby="announcement-title" hidden={!opened}>
+        <div className="mx-auto flex w-full max-w-lg flex-col items-center px-5 text-center">
+          <span className="embossed-initials" aria-hidden="true">
+            <span>{Array.from(WEDDING.groom)[0]}</span><span>{Array.from(WEDDING.bride)[0]}</span>
+          </span>
+          <h2 id="announcement-title">{WEDDING.headline}</h2>
+
+          <div className="wedding-dateline">
+            {venueLine && <p>{venueLine}</p>}
+            {date ? <time dateTime={WEDDING.dateISO ?? undefined}>{dateText}</time> : <p>{dateText}</p>}
+            {ceremonyLine && <p className="wedding-ceremony">{ceremonyLine}</p>}
+          </div>
+
+          {date && opened && <Countdown target={date.getTime()} />}
+          <p className="announcement-note">{WEDDING.note}</p>
+
+          <div className="detail-actions">
+            {WEDDING.replyUrl ? (
+              <a className="details-button" href={WEDDING.replyUrl} target="_blank" rel="noopener noreferrer">Share your address</a>
+            ) : date ? (
+              <button type="button" className="details-button" onClick={downloadCalendar}>Add to calendar</button>
+            ) : null}
+            {WEDDING.mapUrl && (
+              <a className="details-map" href={WEDDING.mapUrl} target="_blank" rel="noopener noreferrer">View location</a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {opened && (
+        <>
+          <InvitationCard />
+
+          <Celebrations />
+
+          <section className="venue" aria-labelledby="venue-title">
+            <div className="venue-card">
+              <p className="venue-script" aria-hidden="true">The venue</p>
+              <h2 id="venue-title" className="venue-title">{WEDDING.venue}</h2>
+              {fullAddress && <p className="venue-address">{fullAddress}</p>}
+              <p className="venue-when">
+                {date && <time dateTime={WEDDING.dateISO ?? undefined}>{dateText}</time>}
+                {WEDDING.ceremonyTime && (
+                  <>
+                    <span className="venue-dot" aria-hidden="true">·</span>
+                    <span>{WEDDING.ceremonyTime}</span>
+                  </>
+                )}
+              </p>
+              {(WEDDING.mapUrl || WEDDING.replyUrl) && (
+                <div className="detail-actions venue-actions">
+                  {WEDDING.mapUrl && (
+                    <a className="details-button" href={WEDDING.mapUrl} target="_blank" rel="noopener noreferrer">
+                      <svg className="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 21s7-6.1 7-12A7 7 0 0 0 5 9c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.4" />
+                        <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                      Venue &amp; directions
+                    </a>
+                  )}
+                  {WEDDING.replyUrl && (
+                    <a className="details-map" href={WEDDING.replyUrl} target="_blank" rel="noopener noreferrer">Share your address</a>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <footer className="sign-off">
+            <p className="sign-off-label">With love</p>
+            <p className="sign-off-names">{names}</p>
+            {shortDate && <p className="sign-off-date">{shortDate}</p>}
+            {WEDDING.contactEmail && <a href={`mailto:${WEDDING.contactEmail}`}>{WEDDING.contactEmail}</a>}
+          </footer>
+        </>
+      )}
+    </main>
+  );
+}
