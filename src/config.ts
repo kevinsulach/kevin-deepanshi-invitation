@@ -35,6 +35,9 @@ const HOME_MAP =
   "https://www.google.com/maps/search/?api=1&query=WZ-85%2C%20Gali%20No.%207A%2C%20Virender%20Nagar%2C%20Janakpuri%2C%20New%20Delhi";
 const GURUDWARA_MAP =
   "https://www.google.com/maps/search/?api=1&query=Bali%20Nagar%20Gurudwara%2C%20New%20Delhi";
+const DEEPANSHI_HOME_ADDRESS = "House No. 17A, Ground Floor, Pocket E, Block F, Sector 27, Noida 201301";
+const DEEPANSHI_HOME_MAP =
+  "https://www.google.com/maps/search/?api=1&query=17A%2C%20Pocket%20E%2C%20Block%20F%2C%20Sector%2027%2C%20Noida%20201301";
 
 // Wedding details. Edit these to personalize the card.
 export const WEDDING = {
@@ -67,8 +70,8 @@ export const WEDDING = {
   closingNote: "Your presence is our blessing",
 
   // Celebrations section with a tab for each side of the family.
-  // Add times/venues to Deepanshi's side when confirmed; a day with no items
-  // shows its note (or "Time & venue to be announced").
+  // Each day lists its functions, times and venue; a day with no items shows
+  // its note (or "Time & venue to be announced").
   schedule: {
     title: "The Celebrations",
     intro: "Three days of love, prayer & togetherness",
@@ -81,22 +84,27 @@ export const WEDDING = {
         days: [
           {
             date: "2027-01-20",
-            title: "Mehndi",
-            items: [],
-            note: "Time & venue to be announced",
+            title: "Mehndi & Sangeet Night",
+            tagline: "Followed by dinner",
+            items: [{ time: "4:00 PM", title: "Mehndi, sangeet & dancing" }],
+            venue: { name: "At Deepanshi's home", address: DEEPANSHI_HOME_ADDRESS, mapUrl: DEEPANSHI_HOME_MAP },
           },
           {
             date: "2027-01-21",
             title: "Haldi",
-            items: [],
-            note: "Time & venue to be announced",
+            tagline: "Followed by lunch",
+            items: [{ time: "12:00 PM", title: "Haldi ceremony" }],
+            venue: { name: "At Deepanshi's home", address: DEEPANSHI_HOME_ADDRESS, mapUrl: DEEPANSHI_HOME_MAP },
           },
           {
             date: "2027-01-22",
             title: "The Wedding",
-            subtitle: "Anand Karaj · Marriage Ceremony",
+            subtitle: "Choora Ceremony · Laavan Phere · Anand Karaj · Vidai",
             items: [
-              { time: "12:00 PM", title: "Marriage Ceremony at Majestic Crown Banquet" },
+              { time: "5:00 AM", title: "Choora Ceremony at Deepanshi's home", mapUrl: DEEPANSHI_HOME_MAP },
+              { time: "9:30 AM", title: "Laavan Phere at Bali Nagar Gurudwara", mapUrl: GURUDWARA_MAP },
+              { time: "12:00 PM", title: "Marriage Ceremony at Majestic Crown" },
+              { time: "5:00 PM", title: "Doli / Vidai" },
             ],
             venue: { name: "Majestic Crown Banquet", address: VENUE_ADDRESS, mapUrl: VENUE_MAP },
           },

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Celebrations from "./components/Celebrations";
 import Countdown from "./components/Countdown";
+import FallingHearts from "./components/FallingHearts";
 import InvitationCard from "./components/InvitationCard";
 import MusicToggle, { useBackgroundMusic } from "./components/MusicToggle";
 import PhotoPocket from "./components/PhotoPocket";
@@ -84,6 +85,7 @@ export default function App() {
 
   return (
     <main>
+      <FallingHearts />
       <MusicToggle playing={music.playing} visible={music.visible} onToggle={music.toggle} />
 
       <PhotoPocket opened={opened} onOpen={openCard} dateLabel={windowDate} dateText={dateText} />

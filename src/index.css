@@ -268,6 +268,47 @@ main {
   to { transform: scaleY(1); }
 }
 
+/* Falling sparkles and little hearts across the page */
+.falling-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+  animation: particles-appear 1.8s 300ms both;
+}
+
+.falling-particle {
+  position: absolute;
+  top: 0;
+  display: block;
+  animation: particle-fall var(--duration) linear var(--delay) infinite;
+}
+
+.falling-particle svg { display: block; width: var(--size); height: var(--size); }
+
+.falling-particle.is-heart {
+  color: #b35d6e;
+  filter: drop-shadow(0 0 1px #fff3ddcc);
+}
+
+.falling-particle.is-sparkle {
+  color: #c9a35f;
+  filter: drop-shadow(0 0 2px #ffedc7b3);
+}
+
+@keyframes particles-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes particle-fall {
+  0% { transform: translate3d(0, -16vh, 0) rotate(-18deg); }
+  30% { transform: translate3d(calc(var(--drift) * .5), 25vh, 0) rotate(calc(var(--spin) * .3)); }
+  65% { transform: translate3d(calc(var(--drift) * -.3), 65vh, 0) rotate(calc(var(--spin) * .62)); }
+  100% { transform: translate3d(var(--drift), 114vh, 0) rotate(var(--spin)); }
+}
+
 .announcement {
   padding: 3.9rem 0 clamp(3.25rem, 9vw, 5.5rem);
   scroll-margin-top: 1rem;
@@ -853,6 +894,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .falling-particles { display: none; }
   .pocket-scene, .announcement, .invitation-card, .celebrations-card, .venue-card, .sign-off, .side-panel { animation: none; }
   .film-insert, .cover.is-open .film-insert, .ribbon-cloth, .side-tab { transition: none; }
   .music-bars i { transition: none; }
