@@ -405,23 +405,62 @@ main {
   position: relative;
   max-width: 34rem;
   margin-inline: auto;
-  padding: clamp(3rem, 9.5vw, 4.2rem) clamp(1.5rem, 6.5vw, 3.2rem) clamp(2.6rem, 8vw, 3.3rem);
+  padding: 0 0 8px;
+  overflow: hidden;
   text-align: center;
   color: var(--color-ink);
-  background:
-    radial-gradient(ellipse 80% 46% at 50% 0%, #fffdf7 0%, transparent 72%),
-    linear-gradient(155deg, #fbf5ea 0%, #f4ebdb 55%, #efe4d1 100%);
-  border: 1px solid #c9b48f;
+  /* rose-paper base that melts into the artwork's blush watercolour sky */
+  background-color: #fbf1ef;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+    radial-gradient(90% 55% at 10% 6%, rgba(245, 216, 221, 0.5), transparent 62%),
+    radial-gradient(85% 55% at 92% 12%, rgba(252, 233, 230, 0.65), transparent 66%),
+    linear-gradient(180deg, #fcf4f2 0%, #fbf0ee 48%, #f9eceb 100%);
+  background-size: 180px 180px, auto, auto, auto;
+  border: 1px solid #d0b68c;
   box-shadow:
-    inset 0 0 0 .34rem #f9f2e5,
-    inset 0 0 0 .4rem #d3c09e,
+    inset 0 0 0 .34rem rgba(253, 247, 241, 0.5),
+    inset 0 0 0 .4rem rgba(196, 166, 118, 0.8),
     0 1px 2px #5a422214,
-    0 26px 48px -32px #4c322185;
+    0 28px 52px -34px rgba(110, 50, 60, 0.55);
   animation: paper-arrive 650ms 420ms both;
+}
+
+.invitation-content {
+  position: relative;
+  z-index: 1;
+  padding: clamp(2.25rem, 7vw, 3rem) clamp(1.5rem, 6.5vw, 3.2rem) 0;
+}
+
+.invitation-art {
+  --invitation-gap: 12px;
+  position: relative;
+  width: 94%;
+  aspect-ratio: 1080 / 1105;
+  /* pin the top of the illustration just below the invitation text */
+  margin: calc(var(--invitation-gap) - 43.9%) auto 0;
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% auto;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 104px, #000 100%),
+    linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 104px, #000 100%),
+    linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (min-width: 640px) {
+  .invitation-art {
+    --invitation-gap: 14px;
+  }
 }
 
 .corner-flourish {
   position: absolute;
+  z-index: 2;
   width: clamp(2rem, 7vw, 3.2rem);
   height: clamp(2rem, 7vw, 3.2rem);
   color: #b49a70;
